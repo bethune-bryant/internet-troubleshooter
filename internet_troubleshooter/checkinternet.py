@@ -84,11 +84,8 @@ def _build_parser() -> argparse.ArgumentParser:
         version="%(prog)s {}".format(__version__),
         help="Print the version and exit.",
     )
-    parser.add_argument(
-        "--debug",
-        action="store_true",
-        help="Print progress and raw command output to stderr.",
-    )
+    debug_help = "Print progress and raw command output to stderr."
+    parser.add_argument("--debug", action="store_true", help=debug_help)
     parser.add_argument(
         "--config",
         default=None,
@@ -219,6 +216,12 @@ def _build_parser() -> argparse.ArgumentParser:
     )
 
     display_cmd.set_defaults(func=display)
+
+    # A subcommand's default must not overwrite --debug on the main parser.
+    for command in (run_cmd, display_cmd):
+        command.add_argument(
+            "--debug", action="store_true", default=argparse.SUPPRESS, help=debug_help
+        )
 
     return parser
 
