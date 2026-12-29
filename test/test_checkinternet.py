@@ -641,6 +641,27 @@ def test_display_does_not_read_stdin_for_a_file(mocker, tmp_path, capsys):
     assert stdin.read() == piped
 
 
+@pytest.mark.parametrize("command", ["run", "display"])
+@pytest.mark.parametrize(
+    "before, after, expected",
+    [
+        ([], [], False),
+        (["--debug"], [], True),
+        ([], ["--debug"], True),
+        (["--debug"], ["--debug"], True),
+    ],
+)
+def test_debug_flag_order(mocker, command, before, after, expected):
+    mocker.patch(
+        "sys.argv",
+        ["checkinternet", *before, command, "--yaml_file", "log.yaml", *after],
+    )
+
+    args = checkinternet.cli_input()
+    assert args.debug is expected
+    assert args.yaml_file == "log.yaml"
+
+
 def test_cli_input_run(mocker):
     mocker.patch(
         "sys.argv",
